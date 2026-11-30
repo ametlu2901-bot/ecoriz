@@ -10,6 +10,19 @@ Implementación de extremo a extremo de los tres casos de uso seleccionados en l
 
 Arquitectura (Fase 2): cliente React (SPA) → API REST Node.js + Express (monolito modular: controlador → servicio → repositorio) → PostgreSQL + carpeta de archivos para las fotos.
 
+## Inicio rápido (en la PC del equipo)
+
+Con la base ya creada en `C:\Users\<usuario>\ecoriz-db`, un solo comando levanta todo (PostgreSQL en 5433,
+API en 3010 y la página en 5174) y abre el navegador:
+
+```powershell
+.\iniciar-ecoriz.ps1             # o doble clic en iniciar-ecoriz.cmd
+.\iniciar-ecoriz.ps1 -Detener    # apaga todo
+.\iniciar-ecoriz.ps1 -Reiniciar  # vuelve a cargar los datos de demostración
+```
+
+En modo desarrollo, las pantallas de inicio muestran un «Acceso rápido de prueba» con las cuentas de demostración.
+
 ## Requisitos
 
 - Node.js 18 o superior (recomendado 20/22)
