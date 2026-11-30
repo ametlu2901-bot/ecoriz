@@ -933,3 +933,38 @@ button.peligro:hover:not(:disabled) { background: var(--error-fondo); border-col
   .formulario-pasos textarea { min-height: 64px; }
   .formulario-pasos > .aviso ul { margin-top: .15rem; }
 }
+
+/* ---------- Escena dibujada (vectorial) ---------- */
+.escena .copa-dibujo, .escena .pasto-dibujo, .escena .pin-onda-dibujo, .escena .pin-flota { transform-box: fill-box; }
+.escena .copa-dibujo { transform-origin: 50% 100%; }
+.escena .pasto-dibujo { transform-origin: 50% 100%; fill: none; stroke-width: 3; stroke-linecap: round; }
+.escena .palma-dibujo, .escena .hoja-mecer, .escena .bandera { transform-box: view-box; }
+.escena .hoja-mecer { transform-origin: 0 0; }
+.escena .pin-onda-dibujo { transform-origin: center; fill: none; stroke: #ffd36b; stroke-width: 3; opacity: 0; }
+.escena .pin-flota { transform-origin: 50% 100%; }
+.escena .agua-brillo { fill: none; stroke-width: 3; stroke-linecap: round; opacity: .5; }
+@media (prefers-reduced-motion: no-preference) {
+  .escena .nube-dibujo { animation: deriva 60s ease-in-out infinite alternate; }
+  .escena .copa-dibujo { animation: mecer 5s ease-in-out infinite alternate; }
+  .escena .palma-dibujo { animation: mecer-palma 4s ease-in-out infinite alternate; }
+  .escena .hoja-mecer { animation: mecer-hoja-grande 6s ease-in-out infinite alternate; }
+  .escena .pasto-dibujo { animation: mecer 3s ease-in-out infinite alternate; }
+  .escena .bandera { animation: ondear 1.6s ease-in-out infinite alternate; }
+  .escena .velero { animation: navegar 34s ease-in-out infinite alternate; }
+  .escena .pin-flota { animation: flotar-pin-grande 4.5s cubic-bezier(.45, .05, .55, .95) infinite; }
+  .escena .pin-onda-dibujo { animation: onda 3s ease-out infinite; }
+  .escena .agua-brillo { animation: rielar 4s ease-in-out infinite alternate; }
+}
+@keyframes deriva { from { transform: translateX(-60px); } to { transform: translateX(160px); } }
+@keyframes mecer-palma { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes mecer-hoja-grande { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes ondear { from { transform: skewY(-6deg) scaleX(1); } to { transform: skewY(5deg) scaleX(.94); } }
+@keyframes navegar { 0% { transform: translate(0, 0); } 50% { transform: translate(-40px, 3px); } 100% { transform: translate(-90px, 0); } }
+@keyframes flotar-pin-grande { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* Sol realista */
+.escena .sol-haces { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .escena .sol-haces { animation: girar 160s linear infinite, latir-rayos 6s ease-in-out infinite alternate; }
+  .escena .sol-cuerpo { animation: respirar-sol 6s cubic-bezier(.45, .05, .55, .95) infinite; }
+}
