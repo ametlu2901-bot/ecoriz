@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, ETIQUETA_ESTADO, ETIQUETA_TIPO_RESIDUO, formatearFecha } from '../api.js';
 import MapaReportes from '../components/MapaReportes.jsx';
+import { Encabezado } from '../components/Iconos.jsx';
 
 /** Vista de solo lectura. Los datos personales llegan filtrados por rol desde el servidor (RNF-05). */
 export default function ReporteDetallePage() {
@@ -19,8 +20,10 @@ export default function ReporteDetallePage() {
   if (!reporte) return <p>Cargando…</p>;
 
   return (
-    <section className="tarjeta">
-      <h1>{reporte.codigo} <span className={`estado estado-${reporte.estado}`}>{ETIQUETA_ESTADO[reporte.estado]}</span></h1>
+    <section className="tarjeta detalle-reporte">
+      <Encabezado icono="documento" titulo={reporte.codigo} descripcion="Detalle del reporte y su historial.">
+        {' '}<span className={`estado estado-${reporte.estado}`}>{ETIQUETA_ESTADO[reporte.estado]}</span>
+      </Encabezado>
       <MapaReportes posicion={{ lat: reporte.latitud, lng: reporte.longitud }} altura={240} etiqueta="Ubicación del reporte" />
       <dl className="resumen">
         <dt>Tipo de residuo</dt><dd>{reporte.tipoResiduo ? ETIQUETA_TIPO_RESIDUO[reporte.tipoResiduo] : 'Sin indicar'}</dd>

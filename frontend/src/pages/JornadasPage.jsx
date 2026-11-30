@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, formatearFecha } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import Icono, { Encabezado, Vacio } from '../components/Iconos.jsx';
 
 const VALIDADORES = ['ENTIDAD', 'ORGANIZACION'];
 
@@ -44,7 +45,7 @@ export default function JornadasPage() {
 
   return (
     <section>
-      <h1>Jornadas</h1>
+      <Encabezado icono="calendario" titulo="Jornadas" descripcion="Actividades de limpieza y reciclaje para cuidar tu comunidad." />
       {puedeGestionar && (
         <div className="pestanas" role="group" aria-label="Vista">
           <button type="button" className={vista === 'PUBLICADA' ? 'activo' : ''} onClick={() => setVista('PUBLICADA')}>Actividades disponibles</button>
@@ -52,18 +53,26 @@ export default function JornadasPage() {
         </div>
       )}
       {mensaje.texto && <p className={mensaje.tipo === 'ok' ? 'exito' : 'error'} role={mensaje.tipo === 'ok' ? 'status' : 'alert'}>{mensaje.texto}</p>}
-      {jornadas.length === 0 && <p>No hay jornadas en esta lista.</p>}
+      {jornadas.length === 0 && <section className="tarjeta"><Vacio icono="calendario" titulo="No hay jornadas en esta lista.">Cuando se publique una jornada, aparecerá aquí.</Vacio></section>}
       <ul className="lista">
         {jornadas.map((j) => (
           <li key={j.id} className="tarjeta">
+            <div className="jornada-cabeza">
+              <span className={`chip-jornada jornada-${j.tipo}`}>
+                <Icono nombre={j.tipo === 'LIMPIEZA' ? 'escoba' : 'reciclaje'} tamano={14} />
+                {j.tipo === 'LIMPIEZA' ? 'Limpieza' : 'Reciclaje'}
+              </span>
+              <span className="nota"><Icono nombre="calendario" tamano={14} /> {formatearFecha(j.fechaHora)}</span>
+            </div>
             <h2>{j.titulo}</h2>
-            <p className="nota">{j.tipo === 'LIMPIEZA' ? 'Limpieza' : 'Reciclaje'} · {formatearFecha(j.fechaHora)}</p>
-            <p>
-              {j.puntoEncuentro ? `Punto de encuentro: ${j.puntoEncuentro}. ` : ''}
-              {j.organizacionNombre ? `Organiza: ${j.organizacionNombre}. ` : ''}
-              {j.reporteCodigo ? `Atiende el reporte ${j.reporteCodigo}.` : j.zona ? `Zona: ${j.zona}.` : ''}
-            </p>
-            {j.detalles && <p>{j.detalles}</p>}
+            <ul className="jornada-datos">
+              {j.puntoEncuentro && <li><Icono nombre="pin" tamano={16} />Punto de encuentro: {j.puntoEncuentro}</li>}
+              {j.organizacionNombre && <li><Icono nombre="edificio" tamano={16} />Organiza: {j.organizacionNombre}</li>}
+              {j.reporteCodigo
+                ? <li><Icono nombre="documento" tamano={16} />Atiende el reporte {j.reporteCodigo}</li>
+                : j.zona && <li><Icono nombre="ruta" tamano={16} />Zona: {j.zona}</li>}
+            </ul>
+            {j.detalles && <p className="jornada-detalles">{j.detalles}</p>}
 
             {vista === 'BORRADOR' && <button type="button" className="primario" onClick={() => publicar(j.id)}>Publicar</button>}
 

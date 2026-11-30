@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError, ETIQUETA_TIPO_RESIDUO } from '../api.js';
 import MapaReportes from '../components/MapaReportes.jsx';
+import Icono, { Encabezado } from '../components/Iconos.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -50,6 +51,10 @@ export default function NuevoReportePage() {
     return () => { activo = false; };
   }, [posicion]);
 
+  // Vista previa de la foto elegida
+  const vistaFoto = useMemo(() => (foto ? URL.createObjectURL(foto) : ''), [foto]);
+  useEffect(() => () => { if (vistaFoto) URL.revokeObjectURL(vistaFoto); }, [vistaFoto]);
+
   const marcadores = useMemo(
     () => cercanos.map((c) => ({ lat: c.latitud, lng: c.longitud, texto: `${c.codigo} · ${c.distanciaM} m` })),
     [cercanos]
@@ -94,7 +99,8 @@ export default function NuevoReportePage() {
 
   if (paso === 'enviado') {
     return (
-      <section className="tarjeta">
+      <section className="tarjeta exito-envio">
+        <span className="exito-check" aria-hidden="true"><Icono nombre="check" tamano={40} /></span>
         <h1>Reporte enviado</h1>
         <p>Tu código es <strong className="codigo">{codigo}</strong>. Un validador lo revisará pronto.</p>
         <p><button type="button" className="primario" onClick={nuevo}>Hacer otro reporte</button></p>
@@ -105,12 +111,12 @@ export default function NuevoReportePage() {
   if (paso === 'resumen') {
     return (
       <section className="tarjeta">
-        <h1>Revisa tu reporte</h1>
+        <Encabezado icono="documento" titulo="Revisa tu reporte" descripcion="Confirma que todo esté bien antes de enviarlo." />
         <dl className="resumen">
           <dt>Ubicación</dt><dd>{posicion.lat.toFixed(5)}, {posicion.lng.toFixed(5)}</dd>
           <dt>Tipo de residuo</dt><dd>{tipoResiduo ? ETIQUETA_TIPO_RESIDUO[tipoResiduo] : 'Sin indicar'}</dd>
           <dt>Descripción</dt><dd>{descripcion}</dd>
-          <dt>Foto</dt><dd>{foto.name}</dd>
+          <dt>Foto</dt><dd>{vistaFoto && <img src={vistaFoto} alt="" className="miniatura" />}{foto.name}</dd>
         </dl>
         {errorEnvio && <p className="error" role="alert">{errorEnvio}</p>}
         <div className="acciones">
@@ -125,8 +131,9 @@ export default function NuevoReportePage() {
 
   return (
     <section className="tarjeta">
-      <h1>Nuevo reporte de acumulación de residuos</h1>
-      <form onSubmit={revisar} noValidate>
+      <Encabezado icono="megafono" titulo="Nuevo reporte de acumulación de residuos"
+        descripcion="Marca el punto en el mapa, cuéntanos qué viste y adjunta una foto." />
+      <form onSubmit={revisar} noValidate className="formulario-pasos">
         <div className="campo">
           <span className="etiqueta" id="et-ubicacion">Ubicación *</span>
           {avisoUbicacion && <p className="nota">{avisoUbicacion}</p>}
@@ -160,6 +167,7 @@ export default function NuevoReportePage() {
           <label htmlFor="descripcion">Descripción *</label>
           <textarea id="descripcion" rows={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)}
             placeholder="Describe la situación observada" aria-invalid={!!errores.descripcion} />
+          <span className={`contador ${descripcion.trim().length > 1000 ? 'contador-excedido' : ''}`}>{descripcion.trim().length} / 1000</span>
           {errores.descripcion && <p className="error" role="alert">{errores.descripcion}</p>}
         </div>
 
@@ -167,11 +175,17 @@ export default function NuevoReportePage() {
           <label htmlFor="foto">Evidencia fotográfica * (JPEG o PNG, máx. 5 MB)</label>
           <input id="foto" type="file" accept="image/jpeg,image/png" onChange={(e) => setFoto(e.target.files[0] || null)}
             aria-invalid={!!errores.foto} />
+          {vistaFoto && (
+            <span className="vista-foto">
+              <img src={vistaFoto} alt="Vista previa de la foto elegida" />
+              <span>{foto.name}<span className="nota">{(foto.size / 1024 / 1024).toFixed(2)} MB</span></span>
+            </span>
+          )}
           {errores.foto && <p className="error" role="alert">{errores.foto}</p>}
         </div>
 
         <div className="acciones">
-          <button type="submit" className="primario">Revisar y enviar</button>
+          <button type="submit" className="primario">Revisar y enviar <Icono nombre="flecha" tamano={16} /></button>
         </div>
         <p className="nota">* Campo obligatorio</p>
       </form>

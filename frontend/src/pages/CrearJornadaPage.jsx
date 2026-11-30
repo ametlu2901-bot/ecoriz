@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import Icono, { Encabezado } from '../components/Iconos.jsx';
 
 const VACIO = {
   reporteId: '', zona: '', justificacionZona: '', titulo: '', tipo: 'LIMPIEZA',
@@ -55,8 +56,9 @@ export default function CrearJornadaPage() {
 
   return (
     <section className="tarjeta">
-      <h1>Coordinar jornada de limpieza o reciclaje</h1>
-      <form onSubmit={(e) => e.preventDefault()} noValidate>
+      <Encabezado icono="escoba" titulo="Coordinar jornada de limpieza o reciclaje"
+        descripcion="Parte de un reporte validado o de una zona, y convoca a la comunidad." />
+      <form onSubmit={(e) => e.preventDefault()} noValidate className="formulario-jornada">
         <fieldset className="campo">
           <legend>Origen de la jornada *</legend>
           <label className="opcion"><input type="radio" name="origen" checked={origen === 'reporte'} onChange={() => setOrigen('reporte')} /> Reporte validado</label>
@@ -93,6 +95,7 @@ export default function CrearJornadaPage() {
           <input id="titulo" value={datos.titulo} onChange={cambiar('titulo')} />
           {errores.titulo && <p className="error" role="alert">{errores.titulo}</p>}
         </div>
+        <div className="campos-par">
         <div className="campo">
           <label htmlFor="tipo">Tipo de jornada</label>
           <select id="tipo" value={datos.tipo} onChange={cambiar('tipo')}>
@@ -104,6 +107,8 @@ export default function CrearJornadaPage() {
           <input id="fecha" type="datetime-local" value={datos.fechaHora} onChange={cambiar('fechaHora')} />
           {errores.fechaHora && <p className="error" role="alert">{errores.fechaHora} Los demás datos se conservan.</p>}
         </div>
+        </div>
+        <div className="campos-par">
         <div className="campo">
           <label htmlFor="punto">Punto de encuentro *</label>
           <input id="punto" value={datos.puntoEncuentro} onChange={cambiar('puntoEncuentro')} placeholder="Dirección o referencia" />
@@ -117,6 +122,7 @@ export default function CrearJornadaPage() {
           </select>
           {errores.organizacionId && <p className="error" role="alert">{errores.organizacionId}</p>}
         </div>
+        </div>
         <div className="campo">
           <label htmlFor="detalles">Detalles</label>
           <textarea id="detalles" rows={3} value={datos.detalles} onChange={cambiar('detalles')} placeholder="Materiales, recomendaciones y observaciones" />
@@ -124,9 +130,9 @@ export default function CrearJornadaPage() {
 
         {mensaje.texto && <p className="error" role="alert">{mensaje.texto}</p>}
         <div className="acciones">
-          <button type="button" disabled={enviando} onClick={() => guardar('BORRADOR')}>Guardar borrador</button>
+          <button type="button" disabled={enviando} onClick={() => guardar('BORRADOR')}><Icono nombre="documento" tamano={16} />Guardar borrador</button>
           <button type="button" className="primario" disabled={enviando} onClick={() => guardar('PUBLICAR')}>
-            {enviando ? 'Guardando…' : 'Publicar jornada'}
+            {enviando ? 'Guardando…' : <><Icono nombre="megafono" tamano={16} />Publicar jornada</>}
           </button>
         </div>
         <p className="nota">* Campo obligatorio para publicar</p>

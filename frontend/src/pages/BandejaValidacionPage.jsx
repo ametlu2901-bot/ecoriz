@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, ETIQUETA_ESTADO, ETIQUETA_TIPO_RESIDUO, formatearFecha } from '../api.js';
 import MapaReportes from '../components/MapaReportes.jsx';
+import Icono, { ChipResiduo, Encabezado, Vacio } from '../components/Iconos.jsx';
 
 export default function BandejaValidacionPage() {
   const [filtros, setFiltros] = useState({ estado: 'PENDIENTE', tipo: '', fecha: '' });
@@ -22,8 +23,9 @@ export default function BandejaValidacionPage() {
   const totalPaginas = Math.max(1, Math.ceil(lista.total / lista.tamano));
 
   return (
-    <div>
-      <h1>Validación y clasificación de reportes</h1>
+    <div className="bandeja-pagina">
+      <Encabezado icono="bandeja" titulo="Validación y clasificación de reportes"
+        descripcion="Revisa cada reporte, clasifícalo y decide su estado." />
       <section className="tarjeta filtros" aria-label="Filtros">
         <div className="campo">
           <label htmlFor="f-estado">Estado</label>
@@ -47,15 +49,26 @@ export default function BandejaValidacionPage() {
 
       <div className="dos-columnas">
         <section className="tarjeta" aria-label="Bandeja">
+          <div className="bandeja-cabeza">
+            <span><Icono nombre="filtro" tamano={16} /> Reportes</span>
+            <span className="conteo" aria-label={`${lista.total} reportes`}>{lista.total}</span>
+          </div>
           {errorLista && <p className="error" role="alert">{errorLista}</p>}
-          {lista.items.length === 0 && !errorLista && <p>No hay reportes con estos filtros.</p>}
+          {lista.items.length === 0 && !errorLista && (
+            <Vacio icono="check" titulo="No hay reportes con estos filtros.">Prueba con otro estado, tipo o fecha.</Vacio>
+          )}
           <ul className="lista">
             {lista.items.map((r) => (
               <li key={r.id}>
                 <button type="button" className={`fila ${seleccionado === r.id ? 'seleccionada' : ''}`} onClick={() => setSeleccionado(r.id)}>
-                  <strong>{r.codigo}</strong> <span className={`estado estado-${r.estado}`}>{ETIQUETA_ESTADO[r.estado]}</span>
-                  <br /><span className="nota">{r.tipoResiduo ? ETIQUETA_TIPO_RESIDUO[r.tipoResiduo] : 'Sin tipo'} · {formatearFecha(r.fechaCreacion)}</span>
-                  <br />{r.descripcion.length > 70 ? `${r.descripcion.slice(0, 70)}…` : r.descripcion}
+                  <span className="fila-arriba">
+                    <strong>{r.codigo}</strong> <span className={`estado estado-${r.estado}`}>{ETIQUETA_ESTADO[r.estado]}</span>
+                  </span>
+                  <span className="fila-meta">
+                    <ChipResiduo tipo={r.tipoResiduo} etiqueta={r.tipoResiduo ? ETIQUETA_TIPO_RESIDUO[r.tipoResiduo] : 'Sin tipo'} />
+                    <span className="nota"><Icono nombre="reloj" tamano={13} /> {formatearFecha(r.fechaCreacion)}</span>
+                  </span>
+                  <span className="fila-texto">{r.descripcion.length > 70 ? `${r.descripcion.slice(0, 70)}…` : r.descripcion}</span>
                 </button>
               </li>
             ))}
@@ -69,7 +82,13 @@ export default function BandejaValidacionPage() {
 
         {seleccionado
           ? <PanelDecision key={seleccionado} id={seleccionado} alDecidir={cargarLista} />
-          : <section className="tarjeta"><p>Selecciona un reporte de la bandeja para revisarlo.</p></section>}
+          : (
+            <section className="tarjeta">
+              <Vacio icono="bandeja" titulo="Selecciona un reporte de la bandeja para revisarlo.">
+                Aquí verás su ubicación, la foto y las opciones para decidir.
+              </Vacio>
+            </section>
+          )}
       </div>
     </div>
   );
@@ -128,14 +147,15 @@ function PanelDecision({ id, alDecidir }) {
   const pendiente = reporte.estado === 'PENDIENTE';
 
   return (
-    <section className="tarjeta" aria-label="Detalle del reporte">
+    <section className="tarjeta panel-decision" aria-label="Detalle del reporte">
       <h2>{reporte.codigo} <span className={`estado estado-${reporte.estado}`}>{ETIQUETA_ESTADO[reporte.estado]}</span></h2>
       <MapaReportes posicion={{ lat: reporte.latitud, lng: reporte.longitud }} otros={marcadores} altura={220} etiqueta="Ubicación del reporte y reportes cercanos" />
       {reporte.evidencias.map((ev) => <img key={ev.id} src={ev.url} alt="Evidencia del reporte" className="foto" />)}
       <p>{reporte.descripcion}</p>
-      <p className="nota">
-        {reporte.tipoResiduo ? ETIQUETA_TIPO_RESIDUO[reporte.tipoResiduo] : 'Sin tipo'} · {formatearFecha(reporte.fechaCreacion)}
-        {reporte.reportante ? ` · Reportó: ${reporte.reportante.nombre}` : ''}
+      <p className="nota detalle-meta">
+        <ChipResiduo tipo={reporte.tipoResiduo} etiqueta={reporte.tipoResiduo ? ETIQUETA_TIPO_RESIDUO[reporte.tipoResiduo] : 'Sin tipo'} />
+        <span><Icono nombre="reloj" tamano={13} /> {formatearFecha(reporte.fechaCreacion)}</span>
+        {reporte.reportante ? <span><Icono nombre="usuarios" tamano={13} /> Reportó: {reporte.reportante.nombre}</span> : null}
       </p>
       {cercanos.length > 0 && (
         <p className="aviso">Reportes cercanos: {cercanos.map((c) => `${c.codigo} (${c.distanciaM} m, ${ETIQUETA_ESTADO[c.estado]})`).join(' · ')}</p>
@@ -165,11 +185,11 @@ function PanelDecision({ id, alDecidir }) {
             {errores.observacion && <p className="error" role="alert">{errores.observacion}</p>}
           </div>
           <div className="acciones">
-            <button type="button" disabled={enviando} onClick={() => decidir('SEGUIMIENTO')}>Mantener pendiente</button>
+            <button type="button" disabled={enviando} onClick={() => decidir('SEGUIMIENTO')}><Icono nombre="pausa" tamano={16} />Mantener pendiente</button>
             <button type="button" disabled={enviando}
-              onClick={() => (mostrarDuplicado ? decidir('DUPLICADO') : setMostrarDuplicado(true))}>Marcar duplicado</button>
-            <button type="button" disabled={enviando} onClick={() => decidir('RECHAZAR')}>Rechazar</button>
-            <button type="button" className="primario" disabled={enviando} onClick={() => decidir('VALIDAR')}>Validar</button>
+              onClick={() => (mostrarDuplicado ? decidir('DUPLICADO') : setMostrarDuplicado(true))}><Icono nombre="copia" tamano={16} />Marcar duplicado</button>
+            <button type="button" className="peligro" disabled={enviando} onClick={() => decidir('RECHAZAR')}><Icono nombre="x" tamano={16} />Rechazar</button>
+            <button type="button" className="primario" disabled={enviando} onClick={() => decidir('VALIDAR')}><Icono nombre="check" tamano={16} />Validar</button>
           </div>
         </>
       ) : (
