@@ -11,7 +11,7 @@ const PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 async function main() {
-  const uploads = path.join(__dirname, '..', 'uploads');
+  const uploads = process.env.UPLOADS_DIR || path.join(__dirname, '..', 'uploads');
   fs.mkdirSync(uploads, { recursive: true });
   fs.writeFileSync(path.join(uploads, 'demo.png'), Buffer.from(PNG_BASE64, 'base64'));
   const hash = await bcrypt.hash(CLAVE_DEMO, 10);

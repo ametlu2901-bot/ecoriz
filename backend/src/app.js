@@ -31,6 +31,13 @@ function crearApp({ config, repos, withTransaction, evidenciaStorage }) {
     jornadaController: require('./controllers/jornadaController')({ jornadaService, organizacionRepo: repos.organizacionRepo }),
   }));
 
+  // En producción (Railway) el mismo servidor entrega la página compilada de React:
+  // un solo servicio, mismo origen para la API (sin CORS). En desarrollo no se usa (Vite).
+  if (config.frontendDist) {
+    app.use(express.static(config.frontendDist, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/|uploads\/).*/, (_req, res) => res.sendFile(path.join(config.frontendDist, 'index.html')));
+  }
+
   app.use(noEncontrada);
   app.use(manejarErrores);
   return app;

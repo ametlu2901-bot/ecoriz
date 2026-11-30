@@ -10,6 +10,13 @@ Implementación de extremo a extremo de los tres casos de uso seleccionados en l
 
 Arquitectura (Fase 2): cliente React (SPA) → API REST Node.js + Express (monolito modular: controlador → servicio → repositorio) → PostgreSQL + carpeta de archivos para las fotos.
 
+## En internet
+
+Publicado en Railway: **https://ecoriz-production.up.railway.app** (clientes en `/login`, personal en `/personal`).
+Un solo servicio sirve la API y la página compilada (`Dockerfile`), con su propia base PostgreSQL y un volumen para
+las fotos. La primera vez crea las tablas y los datos de demostración (`backend/scripts/arranque.js`); después
+conserva lo que haya. Para actualizar: `railway up --ci -s ecoriz` desde la raíz del repo.
+
 ## Inicio rápido (en la PC del equipo)
 
 Con la base ya creada en `C:\Users\<usuario>\ecoriz-db`, un solo comando levanta todo (PostgreSQL en 5433,

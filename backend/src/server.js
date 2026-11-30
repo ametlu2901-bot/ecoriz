@@ -13,7 +13,7 @@ const repos = {
   jornadaRepo: require('./repositories/jornadaRepository'),
 };
 
-const evidenciaStorage = crearEvidenciaStorage(path.join(__dirname, '..', 'uploads'));
+const evidenciaStorage = crearEvidenciaStorage(config.uploadsDir || path.join(__dirname, '..', 'uploads'));
 const app = crearApp({ config, repos, withTransaction, evidenciaStorage });
 
 app.listen(config.port, () => console.log(`Ecoriz API escuchando en http://localhost:${config.port}`));
