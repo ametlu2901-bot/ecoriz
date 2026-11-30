@@ -20,6 +20,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+trap {
+  Write-Host ''
+  Write-Host "  ✗ No se pudo levantar Ecoriz: $($_.Exception.Message)" -ForegroundColor Red
+  Write-Host '    Prueba apagar todo con  iniciar-ecoriz.cmd -Detener  y volver a abrirlo.' -ForegroundColor DarkGray
+  Write-Host ''
+  exit 1
+}
 $raiz = $PSScriptRoot
 $backend = Join-Path $raiz 'backend'
 $frontend = Join-Path $raiz 'frontend'
@@ -56,10 +63,10 @@ Write-Host '  Ecoriz' -ForegroundColor Green
 if ($Detener) {
   Stop-Puerto 5174 'Página (5174)'
   Stop-Puerto 3010 'API (3010)'
-  # Cierra también las ventanas minimizadas donde corrían la página y la API
-  Get-Process pwsh, powershell -ErrorAction SilentlyContinue |
-    Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -like 'Ecoriz ·*' } |
-    Stop-Process -Force -ErrorAction SilentlyContinue
+  # Cierra también las consolas ocultas donde corrían la página y la API
+  Get-CimInstance Win32_Process -Filter "Name='pwsh.exe' OR Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*Ecoriz ·*' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   if (Test-Puerto 5433) {
     & (Join-Path $binDb 'pg_ctl.exe') -D $datosDb stop -m fast -w *> $null
     Write-Host '  ✓ Base de datos apagada' -ForegroundColor Green
@@ -94,8 +101,9 @@ if ($Reiniciar) {
 if (Test-Puerto 3010) {
   Write-Host '  · API ya estaba encendida (3010)' -ForegroundColor DarkGray
 } else {
-  # node directo (no --watch): con OneDrive, --watch se reinicia a cada rato
-  Start-Process -FilePath $shell -WorkingDirectory $backend -WindowStyle Minimized `
+  # node directo (no --watch): con OneDrive, --watch se reinicia a cada rato.
+  # Oculta a propósito: si se hace clic en una consola de Windows, entra en modo «Seleccionar» y congela el programa.
+  Start-Process -FilePath $shell -WorkingDirectory $backend -WindowStyle Hidden `
     -ArgumentList @('-NoExit', '-Command', '$Host.UI.RawUI.WindowTitle = ''Ecoriz · API 3010''; node src/server.js')
   Wait-Puerto 3010 30 'La API'
   Write-Host '  ✓ API encendida (3010)' -ForegroundColor Green
@@ -106,7 +114,7 @@ if (Test-Puerto 5174) {
   Write-Host '  · Página ya estaba encendida (5174)' -ForegroundColor DarkGray
 } else {
   $config = if (Test-Path (Join-Path $frontend 'vite.config.local.js')) { '--config vite.config.local.js ' } else { '' }
-  Start-Process -FilePath $shell -WorkingDirectory $frontend -WindowStyle Minimized `
+  Start-Process -FilePath $shell -WorkingDirectory $frontend -WindowStyle Hidden `
     -ArgumentList @('-NoExit', '-Command', "`$Host.UI.RawUI.WindowTitle = 'Ecoriz · Página 5174'; npx vite $config--port 5174 --strictPort")
   Wait-Puerto 5174 60 'La página'
   Write-Host '  ✓ Página encendida (5174)' -ForegroundColor Green
