@@ -32,11 +32,24 @@ async function pedir(metodo, ruta, cuerpo) {
   if (cuerpo instanceof FormData) body = cuerpo;
   else if (cuerpo !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(cuerpo); }
 
+  // Tiempo máximo de espera: más largo cuando se sube una foto, para señales débiles de celular.
+  const limiteMs = body instanceof FormData ? 90000 : 30000;
+  const control = new AbortController();
+  const reloj = setTimeout(() => control.abort(), limiteMs);
   let respuesta;
   try {
-    respuesta = await fetch(`/api${ruta}`, { method: metodo, headers, body });
-  } catch {
-    throw new ApiError(0, { mensaje: 'No hay conexión con el servidor. Revisa que el backend esté en marcha.' });
+    respuesta = await fetch(`/api${ruta}`, { method: metodo, headers, body, signal: control.signal });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError(0, { mensaje: body instanceof FormData
+        ? 'La subida tardó demasiado. Revisa tu señal o conéctate a Wi-Fi e intenta de nuevo.'
+        : 'El servidor tardó demasiado en responder. Intenta de nuevo.' });
+    }
+    throw new ApiError(0, { mensaje: navigator.onLine === false
+      ? 'Estás sin conexión a internet. Conéctate e intenta de nuevo.'
+      : 'No se pudo conectar con el servidor. Intenta de nuevo en unos segundos.' });
+  } finally {
+    clearTimeout(reloj);
   }
   const datos = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {

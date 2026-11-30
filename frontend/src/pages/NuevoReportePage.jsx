@@ -5,6 +5,34 @@ import MapaReportes from '../components/MapaReportes.jsx';
 import Icono, { Encabezado } from '../components/Iconos.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const LADO_MAXIMO = 1600;        // píxeles del lado mayor tras optimizar
+const CALIDAD_JPEG = 0.82;
+
+/**
+ * Optimiza la foto en el propio celular antes de subirla: las de la cámara pesan
+ * 3–5 MB y con señal móvil la subida puede tardar más de un minuto. Reducida a
+ * 1600 px en JPEG queda en unos cientos de KB y sigue viéndose nítida.
+ * Si el navegador no puede procesarla, se devuelve la original sin tocar.
+ */
+async function optimizarFoto(archivo) {
+  if (!archivo || !archivo.type.startsWith('image/')) return archivo;
+  try {
+    const imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+    const escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height));
+    if (escala === 1 && archivo.size <= 900 * 1024) return archivo;
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.round(imagen.width * escala);
+    lienzo.height = Math.round(imagen.height * escala);
+    lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+    imagen.close?.();
+    const blob = await new Promise((listo) => lienzo.toBlob(listo, 'image/jpeg', CALIDAD_JPEG));
+    if (!blob || blob.size >= archivo.size) return archivo;
+    const nombre = archivo.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], nombre, { type: 'image/jpeg', lastModified: Date.now() });
+  } catch {
+    return archivo;
+  }
+}
 
 /** Misma regla que el servidor (D-09: se valida en la interfaz y en el servidor). */
 function validar({ posicion, descripcion, foto }) {
@@ -25,6 +53,7 @@ export default function NuevoReportePage() {
   const [tipoResiduo, setTipoResiduo] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [foto, setFoto] = useState(null);
+  const [optimizando, setOptimizando] = useState(false);
   const [errores, setErrores] = useState({});
   const [paso, setPaso] = useState('formulario'); // formulario | resumen | enviado
   const [enviando, setEnviando] = useState(false);
@@ -172,9 +201,17 @@ export default function NuevoReportePage() {
         </div>
 
         <div className="campo">
-          <label htmlFor="foto">Evidencia fotográfica * (JPEG o PNG, máx. 5 MB)</label>
-          <input id="foto" type="file" accept="image/jpeg,image/png" onChange={(e) => setFoto(e.target.files[0] || null)}
+          <label htmlFor="foto">Evidencia fotográfica * (JPEG o PNG; se optimiza sola para subir rápido)</label>
+          <input id="foto" type="file" accept="image/jpeg,image/png"
+            onChange={async (e) => {
+              const elegido = e.target.files[0] || null;
+              if (!elegido) { setFoto(null); return; }
+              setOptimizando(true);
+              setFoto(await optimizarFoto(elegido));
+              setOptimizando(false);
+            }}
             aria-invalid={!!errores.foto} />
+          {optimizando && <p className="nota" role="status">Optimizando la foto…</p>}
           {vistaFoto && (
             <span className="vista-foto">
               <img src={vistaFoto} alt="Vista previa de la foto elegida" />
@@ -185,7 +222,7 @@ export default function NuevoReportePage() {
         </div>
 
         <div className="acciones">
-          <button type="submit" className="primario">Revisar y enviar <Icono nombre="flecha" tamano={16} /></button>
+          <button type="submit" className="primario" disabled={optimizando}>Revisar y enviar <Icono nombre="flecha" tamano={16} /></button>
         </div>
         <p className="nota">* Campo obligatorio</p>
       </form>
