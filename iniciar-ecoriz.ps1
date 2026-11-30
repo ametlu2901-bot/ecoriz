@@ -56,6 +56,10 @@ Write-Host '  Ecoriz' -ForegroundColor Green
 if ($Detener) {
   Stop-Puerto 5174 'Página (5174)'
   Stop-Puerto 3010 'API (3010)'
+  # Cierra también las ventanas minimizadas donde corrían la página y la API
+  Get-Process pwsh, powershell -ErrorAction SilentlyContinue |
+    Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -like 'Ecoriz ·*' } |
+    Stop-Process -Force -ErrorAction SilentlyContinue
   if (Test-Puerto 5433) {
     & (Join-Path $binDb 'pg_ctl.exe') -D $datosDb stop -m fast -w *> $null
     Write-Host '  ✓ Base de datos apagada' -ForegroundColor Green
