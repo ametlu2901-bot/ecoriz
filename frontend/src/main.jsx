@@ -5,14 +5,14 @@ import '@fontsource-variable/plus-jakarta-sans';
 import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import App from './App.jsx';
-import { AuthProvider } from './auth.jsx';
+import { ProveedorSesion } from './sesion.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <AuthProvider>
+      <ProveedorSesion>
         <App />
-      </AuthProvider>
+      </ProveedorSesion>
     </BrowserRouter>
   </React.StrictMode>
 );

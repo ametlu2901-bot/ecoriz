@@ -106,14 +106,14 @@ backend/                     API en 3 capas: rutas → lógica → datos
   base-de-datos/             tablas.sql (Figura 9), instalar.js (tablas y datos demo), reiniciar.js
   pruebas/                   20 pruebas de reglas con datos en memoria (npm test)
   fotos-subidas/             fotos de los reportes (se sirven en /uploads)
-frontend/src/
-  pages/           NuevoReporte, BandejaValidacion, CrearJornada, Jornadas, ReporteDetalle, Login
-  components/      Layout, MapaReportes (Leaflet + OpenStreetMap)
-  api.js, auth.jsx cliente HTTP y sesión
+frontend/src/                La página (React)
+  paginas/                   Login, NuevoReporte, BandejaValidacion, CrearJornada, Jornadas, ReporteDetalle
+  componentes/               Layout, Logo, Iconos, EscenaLogin (fondo del login), MapaReportes (Leaflet)
+  api.js, sesion.jsx         llamadas a la API y sesión del usuario
 docs/
   trazabilidad-fase3.md      matriz RF → CU → diseño → archivo/función
   ajustes-justificados.md    cambios respecto al diseño de la Fase 2
-  PENDIENTES_EQUIPO.md       lo que el equipo debe hacer/verificar antes de entregar
+  evidencia/                 capturas de las pruebas en el navegador
 ```
 
 ## Despliegue

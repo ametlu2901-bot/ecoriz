@@ -1,10 +1,10 @@
 import { createContext, useContext, useState, useCallback } from 'react';
 import { api, leerSesion, guardarSesion, borrarSesion } from './api.js';
 
-const AuthContext = createContext(null);
-export const useAuth = () => useContext(AuthContext);
+const ContextoSesion = createContext(null);
+export const useSesion = () => useContext(ContextoSesion);
 
-export function AuthProvider({ children }) {
+export function ProveedorSesion({ children }) {
   const [sesion, setSesion] = useState(() => leerSesion());
 
   const entrar = useCallback(async (correo, contrasena, acceso) => {
@@ -17,8 +17,8 @@ export function AuthProvider({ children }) {
   const salir = useCallback(() => { borrarSesion(); setSesion(null); }, []);
 
   return (
-    <AuthContext.Provider value={{ usuario: sesion?.usuario || null, entrar, salir }}>
+    <ContextoSesion.Provider value={{ usuario: sesion?.usuario || null, entrar, salir }}>
       {children}
-    </AuthContext.Provider>
+    </ContextoSesion.Provider>
   );
 }

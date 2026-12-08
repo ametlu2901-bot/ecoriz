@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth.jsx';
+import { useSesion } from '../sesion.jsx';
 import { inicioPorRol } from '../App.jsx';
-import Logo from '../components/Logo.jsx';
-import EscenaLogin from '../components/EscenaLogin.jsx';
+import Logo from '../componentes/Logo.jsx';
+import EscenaLogin from '../componentes/EscenaLogin.jsx';
 
 // Dos accesos separados: ciudadanos en /login y personal en /personal.
 // El servidor también revisa que la cuenta corresponda al acceso usado.
@@ -36,8 +36,8 @@ const TEXTOS = {
   },
 };
 
-export default function LoginPage({ acceso = 'CIUDADANO' }) {
-  const { usuario, entrar } = useAuth();
+export default function Login({ acceso = 'CIUDADANO' }) {
+  const { usuario, entrar } = useSesion();
   const navegar = useNavigate();
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, ETIQUETA_ESTADO, ETIQUETA_TIPO_RESIDUO, formatearFecha } from '../api.js';
-import MapaReportes from '../components/MapaReportes.jsx';
-import { Encabezado } from '../components/Iconos.jsx';
+import MapaReportes from '../componentes/MapaReportes.jsx';
+import { Encabezado } from '../componentes/Iconos.jsx';
 
 /** Vista de solo lectura. Los datos personales llegan filtrados por rol desde el servidor (RNF-05). */
-export default function ReporteDetallePage() {
+export default function ReporteDetalle() {
   const { id } = useParams();
   const [reporte, setReporte] = useState(null);
   const [historial, setHistorial] = useState([]);

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, formatearFecha } from '../api.js';
-import { useAuth } from '../auth.jsx';
-import Icono, { Encabezado, Vacio } from '../components/Iconos.jsx';
+import { useSesion } from '../sesion.jsx';
+import Icono, { Encabezado, Vacio } from '../componentes/Iconos.jsx';
 
 const VALIDADORES = ['ENTIDAD', 'ORGANIZACION'];
 
-export default function JornadasPage() {
-  const { usuario } = useAuth();
+export default function Jornadas() {
+  const { usuario } = useSesion();
   const [params] = useSearchParams();
   const puedeGestionar = VALIDADORES.includes(usuario.rol);
   const [vista, setVista] = useState(params.get('ver') === 'borradores' && puedeGestionar ? 'BORRADOR' : 'PUBLICADA');

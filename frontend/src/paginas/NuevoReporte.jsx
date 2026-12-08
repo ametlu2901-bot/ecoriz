@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError, ETIQUETA_TIPO_RESIDUO } from '../api.js';
-import MapaReportes from '../components/MapaReportes.jsx';
-import Icono, { Encabezado } from '../components/Iconos.jsx';
+import MapaReportes from '../componentes/MapaReportes.jsx';
+import Icono, { Encabezado } from '../componentes/Iconos.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const LADO_MAXIMO = 1600;        // píxeles del lado mayor tras optimizar
@@ -46,7 +46,7 @@ function validar({ posicion, descripcion, foto }) {
   return e;
 }
 
-export default function NuevoReportePage() {
+export default function NuevoReporte() {
   const [posicion, setPosicion] = useState(null);
   const [avisoUbicacion, setAvisoUbicacion] = useState('');
   const [cercanos, setCercanos] = useState([]);

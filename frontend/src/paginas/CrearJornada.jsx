@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api.js';
-import { useAuth } from '../auth.jsx';
-import Icono, { Encabezado } from '../components/Iconos.jsx';
+import { useSesion } from '../sesion.jsx';
+import Icono, { Encabezado } from '../componentes/Iconos.jsx';
 
 const VACIO = {
   reporteId: '', zona: '', justificacionZona: '', titulo: '', tipo: 'LIMPIEZA',
   fechaHora: '', puntoEncuentro: '', organizacionId: '', detalles: '',
 };
 
-export default function CrearJornadaPage() {
-  const { usuario } = useAuth();
+export default function CrearJornada() {
+  const { usuario } = useSesion();
   const navegar = useNavigate();
   const [datos, setDatos] = useState({ ...VACIO, organizacionId: usuario.organizacionId || '' });
   const [origen, setOrigen] = useState('reporte'); // reporte | zona

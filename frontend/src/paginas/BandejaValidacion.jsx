@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, ETIQUETA_ESTADO, ETIQUETA_TIPO_RESIDUO, formatearFecha } from '../api.js';
-import MapaReportes from '../components/MapaReportes.jsx';
-import Icono, { ChipResiduo, Encabezado, Vacio } from '../components/Iconos.jsx';
+import MapaReportes from '../componentes/MapaReportes.jsx';
+import Icono, { ChipResiduo, Encabezado, Vacio } from '../componentes/Iconos.jsx';
 
-export default function BandejaValidacionPage() {
+export default function BandejaValidacion() {
   const [filtros, setFiltros] = useState({ estado: 'PENDIENTE', tipo: '', fecha: '' });
   const [pagina, setPagina] = useState(1);
   const [lista, setLista] = useState({ items: [], total: 0, tamano: 10 });

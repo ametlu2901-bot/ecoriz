@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth.jsx';
+import { useSesion } from '../sesion.jsx';
 import { loginPorRol } from '../api.js';
 import Logo from './Logo.jsx';
 import { IconoDuo } from './Iconos.jsx';
@@ -61,7 +61,7 @@ function MenuPerfil({ usuario, alSalir }) {
 }
 
 export default function Layout({ children }) {
-  const { usuario, salir } = useAuth();
+  const { usuario, salir } = useSesion();
   const navegar = useNavigate();
   const { pathname } = useLocation();
   const enlaces = ENLACES[usuario.rol] || [['/jornadas', 'Jornadas', 'jornadas']];
