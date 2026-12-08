@@ -14,7 +14,7 @@ Arquitectura (Fase 2): cliente React (SPA) → API REST Node.js + Express (monol
 
 Publicado en Railway: **https://ecoriz-production.up.railway.app** (clientes en `/login`, personal en `/personal`).
 Un solo servicio sirve la API y la página compilada (`Dockerfile`), con su propia base PostgreSQL y un volumen para
-las fotos. La primera vez crea las tablas y los datos de demostración (`backend/scripts/arranque.js`); después
+las fotos. La primera vez crea las tablas y los datos de demostración (`backend/base-de-datos/instalar.js`, al arrancar `servidor.js`); después
 conserva lo que haya. Para actualizar: `railway up --ci -s ecoriz` desde la raíz del repo.
 
 ## Inicio rápido (en la PC del equipo)
@@ -52,8 +52,9 @@ cd backend
 cp .env.example .env        # en Windows: copy .env.example .env
 # Edita .env: DATABASE_URL (usuario y clave de tu PostgreSQL) y JWT_SECRET
 npm install
-npm run db:setup            # crea las 7 tablas y carga los datos de demostración
-npm run dev                 # API en http://localhost:3000  (prueba: /api/salud)
+npm start                   # API en http://localhost:3000  (prueba: /api/salud)
+                            # la primera vez crea las 7 tablas y los datos de demostración
+npm run base:reiniciar      # (opcional) borra todo y vuelve a cargar los datos de demostración
 ```
 
 ### 3. Frontend
@@ -90,23 +91,21 @@ Datos de demostración: 3 reportes PENDIENTES (dos están a ~15 m entre sí, par
 cd backend && npm test      # 20 pruebas, no requieren base de datos
 ```
 
-Usan repositorios en memoria (`backend/test/fakes.js`) para comprobar las reglas de los tres CU: validaciones, flujos alternativos, excepciones, control de versión, transacciones y privacidad. Las dos últimas cubren los dos accesos de inicio de sesión (RF-10).
+Reemplazan la base de datos por listas en memoria (`backend/pruebas/memoria.js`) para comprobar las reglas de los tres CU: validaciones, flujos alternativos, excepciones, control de versión, transacciones y privacidad. Las dos últimas cubren los dos accesos de inicio de sesión (RF-10).
 
 ## Estructura
 
 ```
-backend/
-  database/schema.sql, reset.sql      Modelo de datos (Figura 9)
-  scripts/initDb.js, seed.js          Crear tablas y datos de demostración
-  src/
-    config/        env.js, db.js (pool + withTransaction)
-    middleware/    auth.js (JWT + roles, D-05/D-10), errorHandler.js
-    routes/        index.js (tabla 6.1 de la Fase 2)
-    controllers/   capa HTTP delgada
-    services/      reglas de negocio: reporteService, validacionService, jornadaService, authService
-    repositories/  único código que toca la BD o el disco
-    utils/         validators.js (D-09), errors.js
-  test/            pruebas de reglas con repositorios simulados
+backend/                     API en 3 capas: rutas → lógica → datos
+  servidor.js                Punto de entrada: arma Express y enciende la API (npm start)
+  configuracion/             variables.js (lee .env) y conexion.js (PostgreSQL y transacciones, D-03)
+  rutas/                     Capa 1: recibe la petición y responde (sesión, reportes, jornadas)
+  logica/                    Capa 2: reglas de cada caso de uso (CU-01, CU-02, CU-03 y la sesión)
+  datos/                     Capa 3: consultas SQL, una por tabla (reportes, jornadas, historial...)
+  ayudantes/                 seguridad (token y roles, D-05/D-10), validaciones (D-09), errores y fotos (D-04)
+  base-de-datos/             tablas.sql (Figura 9), instalar.js (tablas y datos demo), reiniciar.js
+  pruebas/                   20 pruebas de reglas con datos en memoria (npm test)
+  fotos-subidas/             fotos de los reportes (se sirven en /uploads)
 frontend/src/
   pages/           NuevoReporte, BandejaValidacion, CrearJornada, Jornadas, ReporteDetalle, Login
   components/      Layout, MapaReportes (Leaflet + OpenStreetMap)
@@ -119,4 +118,4 @@ docs/
 
 ## Despliegue
 
-Para la demostración basta con `npm run dev` en ambas carpetas. El frontend reenvía `/api` y `/uploads` al backend mediante el proxy de Vite (`frontend/vite.config.js`).
+Para la demostración basta con `npm start` en `backend` y `npm run dev` en `frontend`. El frontend reenvía `/api` y `/uploads` al backend mediante el proxy de Vite (`frontend/vite.config.js`).

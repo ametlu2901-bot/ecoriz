@@ -93,7 +93,7 @@ if (Test-Puerto 5433) {
 
 if ($Reiniciar) {
   Push-Location $backend
-  try { npm run db:setup } finally { Pop-Location }
+  try { npm run base:reiniciar } finally { Pop-Location }
   Write-Host '  ✓ Datos de demostración cargados de nuevo' -ForegroundColor Green
 }
 
@@ -104,7 +104,7 @@ if (Test-Puerto 3010) {
   # node directo (no --watch): con OneDrive, --watch se reinicia a cada rato.
   # Oculta a propósito: si se hace clic en una consola de Windows, entra en modo «Seleccionar» y congela el programa.
   Start-Process -FilePath $shell -WorkingDirectory $backend -WindowStyle Hidden `
-    -ArgumentList @('-NoExit', '-Command', '$Host.UI.RawUI.WindowTitle = ''Ecoriz · API 3010''; node src/server.js')
+    -ArgumentList @('-NoExit', '-Command', '$Host.UI.RawUI.WindowTitle = ''Ecoriz · API 3010''; node servidor.js')
   Wait-Puerto 3010 30 'La API'
   Write-Host '  ✓ API encendida (3010)' -ForegroundColor Green
 }

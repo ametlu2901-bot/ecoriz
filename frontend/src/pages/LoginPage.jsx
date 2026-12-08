@@ -8,7 +8,7 @@ import EscenaLogin from '../components/EscenaLogin.jsx';
 // Dos accesos separados: ciudadanos en /login y personal en /personal.
 // El servidor también revisa que la cuenta corresponda al acceso usado.
 
-// Acceso rápido con las cuentas de demostración (backend/scripts/seed.js), para probar y presentar.
+// Acceso rápido con las cuentas de demostración (backend/base-de-datos/instalar.js), para probar y presentar.
 // Solo en desarrollo (npm run dev / vite) o si se compila con VITE_MODO_DEMO=1; en producción no aparece.
 const MODO_DEMO = import.meta.env.DEV || import.meta.env.VITE_MODO_DEMO === '1';
 const CLAVE_DEMO = 'Ecoriz2026!';

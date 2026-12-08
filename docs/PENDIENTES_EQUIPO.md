@@ -4,7 +4,7 @@
 
 | Verificado en el entorno donde se generó | NO verificado (lo deben comprobar ustedes) |
 |---|---|
-| 20 pruebas automáticas de las reglas de negocio de CU-01, CU-02, CU-03 y del inicio de sesión (RF-10) pasan (`cd backend && npm test`) | Que `schema.sql` y las consultas SQL corran en SU PostgreSQL (aquí no había base de datos) |
+| 20 pruebas automáticas de las reglas de negocio de CU-01, CU-02, CU-03 y del inicio de sesión (RF-10) pasan (`cd backend && npm test`) | Que `base-de-datos/tablas.sql` y las consultas SQL corran en SU PostgreSQL (aquí no había base de datos) |
 | Todo el código JavaScript y JSX compila sin errores de sintaxis | Que `npm install` + `npm run dev` levanten en sus máquinas (aquí no había red para instalar paquetes) |
 | | Pantallas y mapa en el navegador |
 
@@ -13,7 +13,7 @@ Si algo falla al ejecutar, copien el mensaje de error exacto y pásenselo a Clau
 ## 1. Puesta en marcha (30–45 min)
 
 1. Seguir la «Guía de ejecución» del `README.md`.
-2. Si `npm run db:setup` falla: revisar `DATABASE_URL` en `backend/.env` (usuario, clave, nombre de la base).
+2. Si `npm run base:reiniciar` falla: revisar `DATABASE_URL` en `backend/.env` (usuario, clave, nombre de la base).
 3. Abrir `http://localhost:5173/login` (ciudadanos) o `http://localhost:5173/personal` (entidades y organizaciones) e iniciar sesión con los usuarios de demostración.
 
 ## 2. Recorrido de comprobación (sirve como evidencia funcional)
@@ -52,7 +52,7 @@ Hagan cada paso y tomen una captura. Resultado esperado entre paréntesis.
 |---|---|
 | Versión ejecutable | Incluida (backend + frontend) |
 | Código / repositorio | **Ustedes:** subirlo a Git (ver sección 4) |
-| Configuración y datos necesarios | Incluidos (`.env.example`, `schema.sql`, `seed.js`) |
+| Configuración y datos necesarios | Incluidos (`.env.example`, `base-de-datos/tablas.sql`, `base-de-datos/instalar.js`) |
 | Guía de ejecución | `README.md` |
 | Evidencia funcional | **Ustedes:** capturas/video del recorrido de la sección 2 |
 | Matriz actualizada | `docs/trazabilidad-fase3.md` (revísenla contra su Fase 1) |
@@ -81,10 +81,10 @@ Solo declárenlo así si es cierto: ejecuten y revisen de verdad.
 ## 7. Preparación para la defensa individual (cada integrante, cualquier parte)
 
 Lean en este orden el recorrido completo de CU-01 y repitan para CU-02 y CU-03:
-`NuevoReportePage.jsx` → `routes/index.js` → `middleware/auth.js` → `reporteController.js` → `reporteService.registrar` → `validators.js` → `reporteRepository.crear` → `schema.sql` (tablas `reporte`, `evidencia`, `historial_estado`) → `test/reglas.test.js`.
+`NuevoReportePage.jsx` → `rutas/reportesRutas.js` → `ayudantes/seguridad.js` → `logica/reportesLogica.js` (`registrar`) → `ayudantes/validaciones.js` → `datos/reportesDatos.js` (`crear`) → `base-de-datos/tablas.sql` (tablas `reporte`, `evidencia`, `historial_estado`) → `pruebas/reglas.test.js`.
 
 Preguntas típicas: ¿por qué se guarda la foto antes de la transacción y se borra si falla (D-04)? ¿cómo evita `version` que dos validadores se pisen (D-07)? ¿qué pasa si se publica una jornada sobre un reporte ya cerrado (A3)? ¿dónde se hace cumplir el rol (D-05)?
 
 ## 8. Fase 4 (29 de noviembre)
 
-Las pruebas de `backend/test/reglas.test.js` pueden servir de punto de partida para sus 8–12 casos de prueba, pero la ejecución, los resultados y el ciclo falla → defecto → corrección deben ser reales y documentados por ustedes.
+Las pruebas de `backend/pruebas/reglas.test.js` pueden servir de punto de partida para sus 8–12 casos de prueba, pero la ejecución, los resultados y el ciclo falla → defecto → corrección deben ser reales y documentados por ustedes.

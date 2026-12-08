@@ -1,7 +1,7 @@
 **/node_modules
 **/dist
 **/.env
-backend/uploads
+backend/fotos-subidas
 docs
 .git
 *.md

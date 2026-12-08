@@ -1,16 +1,12 @@
 {
   "name": "ecoriz-backend",
   "version": "1.0.0",
-  "description": "API REST de Ecoriz (CU-01, CU-02, CU-03) - monolito modular en Node.js + Express + PostgreSQL",
-  "main": "src/server.js",
+  "description": "API de Ecoriz (CU-01, CU-02, CU-03): Node.js + Express + PostgreSQL, en 3 capas: rutas, lógica y datos",
+  "main": "servidor.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "db:init": "node scripts/initDb.js",
-    "db:reset": "node scripts/initDb.js --reset",
-    "db:seed": "node scripts/seed.js",
-    "db:setup": "node scripts/initDb.js --reset && node scripts/seed.js",
-    "test": "node --test test/reglas.test.js"
+    "start": "node servidor.js",
+    "base:reiniciar": "node base-de-datos/reiniciar.js",
+    "test": "node --test pruebas/reglas.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
