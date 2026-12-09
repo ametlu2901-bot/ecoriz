@@ -24,7 +24,7 @@ async function optimizarFoto(archivo) {
     lienzo.width = Math.round(imagen.width * escala);
     lienzo.height = Math.round(imagen.height * escala);
     lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-    imagen.close?.();
+    if (imagen.close) imagen.close();
     const blob = await new Promise((listo) => lienzo.toBlob(listo, 'image/jpeg', CALIDAD_JPEG));
     if (!blob || blob.size >= archivo.size) return archivo;
     const nombre = archivo.name.replace(/\.[^.]+$/, '') + '.jpg';
@@ -80,7 +80,9 @@ export default function NuevoReporte() {
     return () => { activo = false; };
   }, [posicion]);
 
-  // Vista previa de la foto elegida
+  // Vista previa de la foto elegida.
+  // useMemo guarda el resultado y solo lo recalcula cuando cambia la foto (o los cercanos, abajo);
+  // así el mapa no se redibuja cada vez que se escribe una letra.
   const vistaFoto = useMemo(() => (foto ? URL.createObjectURL(foto) : ''), [foto]);
   useEffect(() => () => { if (vistaFoto) URL.revokeObjectURL(vistaFoto); }, [vistaFoto]);
 

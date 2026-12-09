@@ -23,7 +23,7 @@ function MenuPerfil({ usuario, alSalir }) {
 
   useEffect(() => {
     if (!abierto) return undefined;
-    const fuera = (e) => { if (!caja.current?.contains(e.target)) setAbierto(false); };
+    const fuera = (e) => { if (caja.current && !caja.current.contains(e.target)) setAbierto(false); };
     const tecla = (e) => { if (e.key === 'Escape') setAbierto(false); };
     document.addEventListener('pointerdown', fuera);
     document.addEventListener('keydown', tecla);

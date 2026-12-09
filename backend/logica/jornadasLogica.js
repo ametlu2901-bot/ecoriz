@@ -9,16 +9,18 @@ const { estaVacio, validarJornada } = require('../ayudantes/validaciones');
 
 const ESTADOS_JORNADA = ['BORRADOR', 'PUBLICADA', 'CERRADA'];
 
-// Ordena los datos que llegan del formulario (o de una jornada guardada):
-// quita espacios sobrantes, convierte los números y deja null lo que venga vacío.
-function ordenarDatos(entrada) {
-  function textoOVacio(valor) {
-    return estaVacio(valor) ? null : String(valor).trim();
-  }
-  function numeroOVacio(valor) {
-    return estaVacio(valor) ? null : Number(valor);
-  }
+// Texto sin espacios sobrantes, o null si viene vacío
+function textoOVacio(valor) {
+  return estaVacio(valor) ? null : String(valor).trim();
+}
 
+// Número, o null si viene vacío
+function numeroOVacio(valor) {
+  return estaVacio(valor) ? null : Number(valor);
+}
+
+// Ordena los datos que llegan del formulario (o de una jornada guardada).
+function ordenarDatos(entrada) {
   let fechaHora = textoOVacio(entrada.fechaHora);
   if (entrada.fechaHora instanceof Date) fechaHora = entrada.fechaHora.toISOString();
 
@@ -81,8 +83,9 @@ async function crear(usuario, entrada) {
 
   return conexion.transaccion(async (cliente) => {
     await revisarReporteDisponible(datos.reporteId, cliente);
-    const jornada = { ...datos, creadorId: usuario.id, estado: seVaAPublicar ? 'PUBLICADA' : 'BORRADOR' };
-    return jornadasDatos.crear(jornada, cliente);
+    datos.creadorId = usuario.id;
+    datos.estado = seVaAPublicar ? 'PUBLICADA' : 'BORRADOR';
+    return jornadasDatos.crear(datos, cliente);
   });
 }
 

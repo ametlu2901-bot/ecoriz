@@ -10,24 +10,27 @@ export function borrarSesion() { localStorage.removeItem(CLAVE); }
 /** Ciudadanos entran por /login; el personal (entidades y organizaciones) por /personal. */
 export const loginPorRol = (rol) => (rol && rol !== 'CIUDADANO' ? '/personal' : '/login');
 
+// Error que devuelve la API: trae el código HTTP (status), el mensaje y los campos con error.
 export class ApiError extends Error {
   constructor(status, cuerpo) {
-    super(cuerpo?.mensaje || 'No se pudo completar la operación.');
+    const datos = cuerpo || {};
+    super(datos.mensaje || 'No se pudo completar la operación.');
     this.status = status;
-    this.codigo = cuerpo?.error;
-    this.campos = cuerpo?.campos || [];
-    this.cuerpo = cuerpo;
-  }
-  /** { descripcion: 'La descripción es obligatoria.' } para marcar el campo exacto (flujo A2). */
-  get porCampo() {
-    return Object.fromEntries(this.campos.map((c) => [c.campo, c.motivo]));
+    this.codigo = datos.error;
+    this.campos = datos.campos || [];
+
+    // porCampo = { descripcion: 'La descripción es obligatoria.' } para marcar el campo exacto (flujo A2)
+    this.porCampo = {};
+    for (const c of this.campos) {
+      this.porCampo[c.campo] = c.motivo;
+    }
   }
 }
 
 async function pedir(metodo, ruta, cuerpo) {
   const sesion = leerSesion();
   const headers = {};
-  if (sesion?.token) headers.Authorization = `Bearer ${sesion.token}`;
+  if (sesion && sesion.token) headers.Authorization = `Bearer ${sesion.token}`;
   let body;
   if (cuerpo instanceof FormData) body = cuerpo;
   else if (cuerpo !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(cuerpo); }
@@ -40,7 +43,7 @@ async function pedir(metodo, ruta, cuerpo) {
   try {
     respuesta = await fetch(`/api${ruta}`, { method: metodo, headers, body, signal: control.signal });
   } catch (err) {
-    if (err?.name === 'AbortError') {
+    if (err.name === 'AbortError') {
       throw new ApiError(0, { mensaje: body instanceof FormData
         ? 'La subida tardó demasiado. Revisa tu señal o conéctate a Wi-Fi e intenta de nuevo.'
         : 'El servidor tardó demasiado en responder. Intenta de nuevo.' });
@@ -53,7 +56,7 @@ async function pedir(metodo, ruta, cuerpo) {
   }
   const datos = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
-    if (respuesta.status === 401 && sesion) { borrarSesion(); window.location.assign(loginPorRol(sesion.usuario?.rol)); }
+    if (respuesta.status === 401 && sesion) { borrarSesion(); window.location.assign(loginPorRol(sesion.usuario.rol)); }
     throw new ApiError(respuesta.status, datos);
   }
   return datos;

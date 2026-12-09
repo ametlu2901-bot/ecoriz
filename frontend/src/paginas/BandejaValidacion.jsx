@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, ApiError, ETIQUETA_ESTADO, ETIQUETA_TIPO_RESIDUO, formatearFecha } from '../api.js';
 import MapaReportes from '../componentes/MapaReportes.jsx';
 import Icono, { ChipResiduo, Encabezado, Vacio } from '../componentes/Iconos.jsx';
@@ -10,14 +10,18 @@ export default function BandejaValidacion() {
   const [errorLista, setErrorLista] = useState('');
   const [seleccionado, setSeleccionado] = useState(null);
 
-  const cargarLista = useCallback(async () => {
-    const q = new URLSearchParams({ pagina });
-    Object.entries(filtros).forEach(([k, v]) => { if (v) q.set(k, v); });
-    try { setLista(await api.get(`/reportes?${q}`)); setErrorLista(''); }
+  // Pide a la API la página actual con los filtros elegidos
+  async function cargarLista() {
+    let consulta = `pagina=${pagina}`;
+    if (filtros.estado) consulta += `&estado=${filtros.estado}`;
+    if (filtros.tipo) consulta += `&tipo=${filtros.tipo}`;
+    if (filtros.fecha) consulta += `&fecha=${filtros.fecha}`;
+    try { setLista(await api.get(`/reportes?${consulta}`)); setErrorLista(''); }
     catch (e) { setErrorLista(e.message); }
-  }, [filtros, pagina]);
+  }
 
-  useEffect(() => { cargarLista(); }, [cargarLista]);
+  // Se vuelve a cargar cada vez que cambia un filtro o la página
+  useEffect(() => { cargarLista(); }, [filtros, pagina]);
 
   const cambiarFiltro = (campo) => (e) => { setPagina(1); setFiltros({ ...filtros, [campo]: e.target.value }); };
   const totalPaginas = Math.max(1, Math.ceil(lista.total / lista.tamano));
@@ -104,17 +108,22 @@ function PanelDecision({ id, alDecidir }) {
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [enviando, setEnviando] = useState(false);
 
-  const cargar = useCallback(async () => {
+  async function cargar() {
     try { setReporte(await api.get(`/reportes/${id}`)); }
     catch (e) { setMensaje({ tipo: 'error', texto: e.message }); }
-  }, [id]);
-  useEffect(() => { cargar(); }, [cargar]);
+  }
+  useEffect(() => { cargar(); }, [id]);
 
-  const cercanos = useMemo(() => reporte?.cercanos || [], [reporte]);
-  const marcadores = useMemo(
-    () => cercanos.map((c) => ({ lat: c.latitud, lng: c.longitud, texto: `${c.codigo} · ${c.distanciaM} m · ${ETIQUETA_ESTADO[c.estado]}` })),
-    [cercanos]
-  );
+  const cercanos = reporte && reporte.cercanos ? reporte.cercanos : [];
+
+  // Puntos naranjas del mapa. useMemo los recalcula solo cuando cambia el reporte,
+  // así el mapa no se redibuja cada vez que se escribe una letra en la observación.
+  const marcadores = useMemo(() => {
+    if (!reporte || !reporte.cercanos) return [];
+    return reporte.cercanos.map((c) => ({
+      lat: c.latitud, lng: c.longitud, texto: `${c.codigo} · ${c.distanciaM} m · ${ETIQUETA_ESTADO[c.estado]}`,
+    }));
+  }, [reporte]);
 
   async function decidir(decision) {
     const e = {};

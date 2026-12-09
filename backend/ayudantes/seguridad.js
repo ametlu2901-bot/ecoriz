@@ -28,14 +28,20 @@ function revisarSesion(req, res, next) {
   }
 }
 
-// Deja pasar solo a los roles de la lista. Ejemplo: soloRoles(['CIUDADANO'])
-function soloRoles(rolesPermitidos) {
-  return function (req, res, next) {
-    if (!req.usuario || !rolesPermitidos.includes(req.usuario.rol)) {
-      return next(crearError(403, 'PROHIBIDO', 'Tu rol no tiene permiso para esta operación.'));
-    }
-    return next();
-  };
+// Deja pasar solo a los ciudadanos
+function soloCiudadanos(req, res, next) {
+  if (req.usuario.rol !== 'CIUDADANO') {
+    return next(crearError(403, 'PROHIBIDO', 'Tu rol no tiene permiso para esta operación.'));
+  }
+  return next();
 }
 
-module.exports = { VALIDADORES, revisarSesion, soloRoles };
+// Deja pasar solo a las entidades y organizaciones
+function soloValidadores(req, res, next) {
+  if (!VALIDADORES.includes(req.usuario.rol)) {
+    return next(crearError(403, 'PROHIBIDO', 'Tu rol no tiene permiso para esta operación.'));
+  }
+  return next();
+}
+
+module.exports = { VALIDADORES, revisarSesion, soloCiudadanos, soloValidadores };

@@ -2,7 +2,7 @@
 const express = require('express');
 const jornadasLogica = require('../logica/jornadasLogica');
 const organizacionesDatos = require('../datos/organizacionesDatos');
-const { VALIDADORES, revisarSesion, soloRoles } = require('../ayudantes/seguridad');
+const { revisarSesion, soloValidadores } = require('../ayudantes/seguridad');
 const { crearError } = require('../ayudantes/errores');
 
 const router = express.Router();
@@ -15,7 +15,7 @@ function leerId(req) {
 }
 
 // RF-05: crear jornada (publicada o borrador).  POST /api/jornadas
-router.post('/jornadas', revisarSesion, soloRoles(VALIDADORES), async (req, res, next) => {
+router.post('/jornadas', revisarSesion, soloValidadores, async (req, res, next) => {
   try {
     res.status(201).json(await jornadasLogica.crear(req.usuario, req.body || {}));
   } catch (error) {
@@ -33,7 +33,7 @@ router.get('/jornadas', revisarSesion, async (req, res, next) => {
 });
 
 // A1: editar un borrador.  PUT /api/jornadas/3
-router.put('/jornadas/:id', revisarSesion, soloRoles(VALIDADORES), async (req, res, next) => {
+router.put('/jornadas/:id', revisarSesion, soloValidadores, async (req, res, next) => {
   try {
     res.status(200).json(await jornadasLogica.actualizar(req.usuario, leerId(req), req.body || {}));
   } catch (error) {
@@ -42,7 +42,7 @@ router.put('/jornadas/:id', revisarSesion, soloRoles(VALIDADORES), async (req, r
 });
 
 // RF-06: publicar un borrador.  POST /api/jornadas/3/publicar
-router.post('/jornadas/:id/publicar', revisarSesion, soloRoles(VALIDADORES), async (req, res, next) => {
+router.post('/jornadas/:id/publicar', revisarSesion, soloValidadores, async (req, res, next) => {
   try {
     res.status(200).json(await jornadasLogica.publicar(req.usuario, leerId(req)));
   } catch (error) {
@@ -51,7 +51,7 @@ router.post('/jornadas/:id/publicar', revisarSesion, soloRoles(VALIDADORES), asy
 });
 
 // RF-08: cerrar la jornada con su resultado.  POST /api/jornadas/3/cierre
-router.post('/jornadas/:id/cierre', revisarSesion, soloRoles(VALIDADORES), async (req, res, next) => {
+router.post('/jornadas/:id/cierre', revisarSesion, soloValidadores, async (req, res, next) => {
   try {
     res.status(200).json(await jornadasLogica.cerrar(req.usuario, leerId(req), req.body || {}));
   } catch (error) {

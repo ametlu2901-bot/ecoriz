@@ -3,7 +3,7 @@ const express = require('express');
 const multer = require('multer');
 const reportesLogica = require('../logica/reportesLogica');
 const validacionLogica = require('../logica/validacionLogica');
-const { VALIDADORES, revisarSesion, soloRoles } = require('../ayudantes/seguridad');
+const { revisarSesion, soloCiudadanos, soloValidadores } = require('../ayudantes/seguridad');
 const { crearError } = require('../ayudantes/errores');
 const { TAMANO_MAXIMO_FOTO } = require('../ayudantes/validaciones');
 
@@ -23,7 +23,7 @@ function leerId(req) {
 }
 
 // CU-01 · A3: reportes abiertos cerca de un punto.  GET /api/reportes/cercanos?lat=..&lng=..
-router.get('/reportes/cercanos', revisarSesion, soloRoles(['CIUDADANO']), async (req, res, next) => {
+router.get('/reportes/cercanos', revisarSesion, soloCiudadanos, async (req, res, next) => {
   try {
     res.status(200).json(await reportesLogica.buscarCercanos(req.query));
   } catch (error) {
@@ -32,7 +32,7 @@ router.get('/reportes/cercanos', revisarSesion, soloRoles(['CIUDADANO']), async 
 });
 
 // CU-01: registrar un reporte con foto (formulario multipart).  POST /api/reportes
-router.post('/reportes', revisarSesion, soloRoles(['CIUDADANO']), recibirFoto, async (req, res, next) => {
+router.post('/reportes', revisarSesion, soloCiudadanos, recibirFoto, async (req, res, next) => {
   try {
     res.status(201).json(await reportesLogica.registrar(req.usuario, req.body || {}, req.file));
   } catch (error) {
@@ -41,7 +41,7 @@ router.post('/reportes', revisarSesion, soloRoles(['CIUDADANO']), recibirFoto, a
 });
 
 // CU-02 / CU-03: bandeja de reportes.  GET /api/reportes?estado=PENDIENTE&pagina=1
-router.get('/reportes', revisarSesion, soloRoles(VALIDADORES), async (req, res, next) => {
+router.get('/reportes', revisarSesion, soloValidadores, async (req, res, next) => {
   try {
     res.status(200).json(await reportesLogica.listar(req.query));
   } catch (error) {
@@ -68,7 +68,7 @@ router.get('/reportes/:id/historial', revisarSesion, async (req, res, next) => {
 });
 
 // CU-02: decidir sobre un reporte.  POST /api/reportes/5/decisiones
-router.post('/reportes/:id/decisiones', revisarSesion, soloRoles(VALIDADORES), async (req, res, next) => {
+router.post('/reportes/:id/decisiones', revisarSesion, soloValidadores, async (req, res, next) => {
   try {
     res.status(200).json(await validacionLogica.decidir(req.usuario, leerId(req), req.body || {}));
   } catch (error) {

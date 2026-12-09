@@ -12,29 +12,50 @@ const { VALIDADORES } = require('../ayudantes/seguridad');
 
 const ESTADOS = ['PENDIENTE', 'VALIDADO', 'RECHAZADO', 'DUPLICADO', 'CERRADO'];
 
-// CU-01 · A3: reportes abiertos cerca de un punto, para avisar de un posible duplicado.
-// Solo devuelve datos que no son personales (RNF-05).
+// Distancia en metros entre dos puntos del mapa (fórmula de Haversine).
+// 6371000 es el radio de la Tierra en metros.
+function distanciaEnMetros(lat1, lng1, lat2, lng2) {
+  const radianes = Math.PI / 180;
+  const dLat = (lat2 - lat1) * radianes;
+  const dLng = (lng2 - lng1) * radianes;
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(lat1 * radianes) * Math.cos(lat2 * radianes) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.asin(Math.sqrt(a));
+}
+
+// D-08: reportes abiertos a 100 m o menos de un punto, del más cercano al más lejano (máximo 10).
+// excluirId sirve para no contar el mismo reporte que se está viendo.
+async function reportesCercanos(latitud, longitud, excluirId) {
+  const abiertos = await reportesDatos.listarAbiertos();
+  const cercanos = [];
+  for (const r of abiertos) {
+    const distancia = distanciaEnMetros(latitud, longitud, r.latitud, r.longitud);
+    if (distancia <= variables.radioDuplicadoMetros && r.id !== excluirId) {
+      cercanos.push({
+        id: r.id,
+        codigo: r.codigo,
+        estado: r.estado,
+        latitud: r.latitud,
+        longitud: r.longitud,
+        distanciaM: Math.round(distancia),
+        fechaCreacion: r.fechaCreacion,
+      });
+    }
+  }
+  cercanos.sort((a, b) => a.distanciaM - b.distanciaM);
+  return cercanos.slice(0, 10);
+}
+
+// CU-01 · A3: el ciudadano marca un punto y se le avisa si ya hay reportes cerca.
 async function buscarCercanos(consulta) {
   const errores = validarUbicacion(consulta.lat, consulta.lng);
   if (errores.length > 0) {
     // En esta ruta los campos se llaman lat y lng
-    const camposCortos = errores.map((e) => ({ campo: e.campo === 'latitud' ? 'lat' : 'lng', motivo: e.motivo }));
-    throw errorDeCampos(camposCortos);
+    const campos = errores.map((e) => ({ campo: e.campo === 'latitud' ? 'lat' : 'lng', motivo: e.motivo }));
+    throw errorDeCampos(campos);
   }
-
-  const radio = variables.radioDuplicadoMetros;
-  const filas = await reportesDatos.listarAbiertosCerca(Number(consulta.lat), Number(consulta.lng), radio);
-
-  const reportes = filas.map((r) => ({
-    id: r.id,
-    codigo: r.codigo,
-    estado: r.estado,
-    latitud: r.latitud,
-    longitud: r.longitud,
-    distanciaM: Math.round(r.distancia),
-    fechaCreacion: r.fechaCreacion,
-  }));
-  return { radioM: radio, reportes };
+  const reportes = await reportesCercanos(Number(consulta.lat), Number(consulta.lng), null);
+  return { radioM: variables.radioDuplicadoMetros, reportes };
 }
 
 // CU-01 · flujo principal: el ciudadano registra un reporte con su foto.
@@ -92,7 +113,10 @@ async function obtener(usuario, id) {
   const esValidador = VALIDADORES.includes(usuario.rol);
 
   const evidencias = await evidenciasDatos.listarDeReporte(id);
-  const fotosDelReporte = evidencias.map((e) => ({ id: e.id, tipoMime: e.tipoMime, url: '/uploads/' + e.rutaArchivo }));
+  const fotosDelReporte = [];
+  for (const e of evidencias) {
+    fotosDelReporte.push({ id: e.id, tipoMime: e.tipoMime, url: '/uploads/' + e.rutaArchivo });
+  }
 
   const respuesta = {
     id: reporte.id,
@@ -117,70 +141,52 @@ async function obtener(usuario, id) {
   }
 
   if (esValidador) {
-    const cerca = await reportesDatos.listarAbiertosCerca(
-      reporte.latitud, reporte.longitud, variables.radioDuplicadoMetros, reporte.id
-    );
-    respuesta.cercanos = cerca.map((r) => ({
-      id: r.id,
-      codigo: r.codigo,
-      estado: r.estado,
-      latitud: r.latitud,
-      longitud: r.longitud,
-      distanciaM: Math.round(r.distancia),
-    }));
+    respuesta.cercanos = await reportesCercanos(reporte.latitud, reporte.longitud, reporte.id);
   }
 
   return respuesta;
 }
 
-// CU-02: bandeja de reportes con filtros (estado, tipo, fecha, zona) y páginas de 10.
+// CU-02: bandeja de reportes con filtros (estado, tipo y fecha) y páginas de 10.
 async function listar(consulta) {
   const errores = [];
-  const filtros = {};
 
-  if (consulta.estado) {
-    if (ESTADOS.includes(consulta.estado)) filtros.estado = consulta.estado;
-    else errores.push({ campo: 'estado', motivo: 'Estado no válido.' });
+  if (consulta.estado && !ESTADOS.includes(consulta.estado)) {
+    errores.push({ campo: 'estado', motivo: 'Estado no válido.' });
   }
-
-  if (consulta.tipo) filtros.tipo = String(consulta.tipo);
-
-  if (consulta.fecha) {
-    // Formato AAAA-MM-DD, por ejemplo 2026-11-15
-    if (/^\d{4}-\d{2}-\d{2}$/.test(consulta.fecha)) filtros.fecha = consulta.fecha;
-    else errores.push({ campo: 'fecha', motivo: 'Usa el formato AAAA-MM-DD.' });
+  // La fecha va como AAAA-MM-DD, por ejemplo 2026-11-15
+  if (consulta.fecha && !/^\d{4}-\d{2}-\d{2}$/.test(consulta.fecha)) {
+    errores.push({ campo: 'fecha', motivo: 'Usa el formato AAAA-MM-DD.' });
   }
-
-  if (consulta.zona) {
-    // Formato "latitud,longitud,radioEnMetros"
-    const partes = String(consulta.zona).split(',').map(Number);
-    const zonaValida = partes.length === 3 && partes.every(Number.isFinite) && partes[2] > 0;
-    if (zonaValida) filtros.zona = { latitud: partes[0], longitud: partes[1], radioMetros: partes[2] };
-    else errores.push({ campo: 'zona', motivo: 'Usa el formato lat,lng,radioEnMetros.' });
-  }
-
   let pagina = 1;
   if (consulta.pagina !== undefined) pagina = Number(consulta.pagina);
   if (!Number.isInteger(pagina) || pagina < 1) {
     errores.push({ campo: 'pagina', motivo: 'La página debe ser un entero positivo.' });
   }
-  filtros.pagina = pagina;
-
   if (errores.length > 0) throw errorDeCampos(errores);
 
-  const resultado = await reportesDatos.listar(filtros);
-  const items = resultado.items.map((r) => ({
-    id: r.id,
-    codigo: r.codigo,
-    tipoResiduo: r.tipoResiduo,
-    descripcion: r.descripcion,
-    estado: r.estado,
-    prioridad: r.prioridad,
-    latitud: r.latitud,
-    longitud: r.longitud,
-    fechaCreacion: r.fechaCreacion,
-    fotoUrl: r.fotoRuta ? '/uploads/' + r.fotoRuta : null,
-  }));
+  const resultado = await reportesDatos.listar({
+    estado: consulta.estado,
+    tipo: consulta.tipo ? String(consulta.tipo) : null,
+    fecha: consulta.fecha,
+    pagina,
+  });
+
+  const items = [];
+  for (const r of resultado.items) {
+    items.push({
+      id: r.id,
+      codigo: r.codigo,
+      tipoResiduo: r.tipoResiduo,
+      descripcion: r.descripcion,
+      estado: r.estado,
+      prioridad: r.prioridad,
+      latitud: r.latitud,
+      longitud: r.longitud,
+      fechaCreacion: r.fechaCreacion,
+      fotoUrl: r.fotoRuta ? '/uploads/' + r.fotoRuta : null,
+    });
+  }
 
   return { items, total: resultado.total, pagina: resultado.pagina, tamano: resultado.tamano };
 }
@@ -197,4 +203,4 @@ async function historial(usuario, id) {
   return historialDatos.listarDeReporte(id);
 }
 
-module.exports = { ESTADOS, buscarCercanos, registrar, obtener, listar, historial };
+module.exports = { ESTADOS, distanciaEnMetros, buscarCercanos, registrar, obtener, listar, historial };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, formatearFecha } from '../api.js';
 import { useSesion } from '../sesion.jsx';
@@ -16,18 +16,25 @@ export default function Jornadas() {
   const [cerrando, setCerrando] = useState(null); // id de la jornada cuyo cierre se está registrando
   const [resultado, setResultado] = useState('');
 
-  const cargar = useCallback(async () => {
+  async function cargar() {
     try { setJornadas(await api.get(`/jornadas?estado=${vista}`)); }
     catch (e) { setMensaje({ tipo: 'error', texto: e.message }); }
-  }, [vista]);
-  useEffect(() => { cargar(); }, [cargar]);
+  }
+
+  // Se vuelve a cargar la lista cada vez que cambia la vista (publicadas o borradores)
+  useEffect(() => { cargar(); }, [vista]);
+
+  // Une el mensaje del error con el motivo de cada campo
+  function textoDeError(e) {
+    const motivos = e.campos ? e.campos.map((c) => c.motivo).join(' ') : '';
+    return motivos ? `${e.message} ${motivos}` : e.message;
+  }
 
   async function publicar(id) {
     setMensaje({ tipo: '', texto: '' });
     try { await api.post(`/jornadas/${id}/publicar`); setMensaje({ tipo: 'ok', texto: 'Jornada publicada.' }); await cargar(); }
     catch (e) {
-      const detalle = e.campos?.length ? ` ${e.campos.map((c) => c.motivo).join(' ')}` : '';
-      setMensaje({ tipo: 'error', texto: `${e.message}${detalle}` });
+      setMensaje({ tipo: 'error', texto: textoDeError(e) });
     }
   }
 
@@ -38,8 +45,7 @@ export default function Jornadas() {
       setMensaje({ tipo: 'ok', texto: 'Jornada cerrada. El reporte vinculado quedó en estado Cerrado.' });
       setCerrando(null); setResultado(''); await cargar();
     } catch (e) {
-      const detalle = e.campos?.length ? ` ${e.campos.map((c) => c.motivo).join(' ')}` : '';
-      setMensaje({ tipo: 'error', texto: `${e.message}${detalle}` });
+      setMensaje({ tipo: 'error', texto: textoDeError(e) });
     }
   }
 

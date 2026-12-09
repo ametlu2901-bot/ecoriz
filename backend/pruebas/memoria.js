@@ -61,7 +61,8 @@ function usarMemoria() {
   reportesDatos.buscarPorId = async (id) => copiar(memoria.reportes.find((r) => r.id === id));
   reportesDatos.buscarPorIdParaCambiar = reportesDatos.buscarPorId;
   reportesDatos.buscarPorCodigo = async (codigo) => copiar(memoria.reportes.find((r) => r.codigo === codigo.toUpperCase()));
-  reportesDatos.listarAbiertosCerca = async () => [];
+  reportesDatos.listarAbiertos = async () =>
+    memoria.reportes.filter((r) => r.estado === 'PENDIENTE' || r.estado === 'VALIDADO').map(copiar);
   reportesDatos.listar = async () => ({ items: [], total: 0, pagina: 1, tamano: 10 });
   reportesDatos.cambiarEstado = async (cambio) => {
     const reporte = memoria.reportes.find((r) => r.id === cambio.id && r.version === cambio.version);

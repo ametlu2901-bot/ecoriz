@@ -9,7 +9,7 @@ El enunciado pide «registrar ajustes justificados» entre diseño y código. Es
 | 3 | `POST /api/jornadas` recibe `accion` (`PUBLICAR` o `BORRADOR`) | La Figura 6 decide publicar o guardar borrador en el mismo paso del flujo; así se evita un segundo endpoint para crear borradores. `PUT /api/jornadas/{id}` y `POST /api/jornadas/{id}/publicar` quedan como en la tabla 6.1. |
 | 4 | `POST /api/reportes/{id}/decisiones` acepta `duplicadoDeCodigo` (p. ej. `RPT-0153`) además de `duplicadoDeId` | La pantalla de CU-02 (Figura 11) pide el reporte relacionado por código `RPT-____`, no por id interno. |
 | 5 | `HISTORIAL_ESTADO.decision` también guarda `REGISTRO` y `CIERRE_JORNADA` | El historial debe cubrir todo cambio de estado (registro en CU-01 y cierre en RF-08), no solo las decisiones del validador. |
-| 6 | El filtro `zona` de `GET /api/reportes` usa el formato `lat,lng,radioEnMetros` | `REPORTE` no tiene una columna «zona»; se interpreta como un círculo geográfico. La pantalla actual filtra por estado, tipo y fecha. |
+| 6 | `GET /api/reportes` filtra por estado, tipo y fecha; el filtro por zona de la tabla 6.1 se quitó al simplificar el código | La pantalla de CU-02 solo filtra por estado, tipo y fecha, así que el filtro por zona no se usaba. `REPORTE` no tiene una columna «zona». |
 | 7 | `bcryptjs` (bcrypt en JavaScript puro) en lugar de `bcrypt` | Mismo algoritmo y formato de hash; evita compilar módulos nativos en las máquinas del equipo. |
 | 8 | Las fotos se sirven desde `/uploads` con nombre aleatorio (UUID) | Cumple D-04 (archivos fuera de la BD). Queda como mejora futura servirlas con autenticación. |
 | 9 | Borradores: solo los ve su creador | Aplica RF-06 (solo jornadas publicadas son visibles para todos) y evita exponer datos incompletos. |
