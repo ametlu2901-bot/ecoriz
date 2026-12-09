@@ -9,7 +9,13 @@ import Jornadas from './paginas/Jornadas.jsx';
 import ReporteDetalle from './paginas/ReporteDetalle.jsx';
 
 const VALIDADORES = ['ENTIDAD', 'ORGANIZACION'];
-export const inicioPorRol = (rol) => (VALIDADORES.includes(rol) ? '/bandeja' : '/reportes/nuevo');
+
+// Primera pantalla de cada rol al iniciar sesión
+export function inicioPorRol(rol) {
+  if (VALIDADORES.includes(rol)) return '/bandeja';       // entidad u organización: validar reportes
+  if (rol === 'CIUDADANO') return '/reportes/nuevo';      // ciudadano: reportar
+  return '/jornadas';                                      // universidad o comunidad: consultar jornadas
+}
 
 /** El cliente oculta lo que no corresponde al rol, pero la autorización real la hace el servidor (D-05). */
 function Protegida({ roles, children }) {

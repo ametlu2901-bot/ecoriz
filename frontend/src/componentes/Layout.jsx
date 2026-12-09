@@ -5,7 +5,7 @@ import { loginPorRol } from '../api.js';
 import Logo from './Logo.jsx';
 import { IconoDuo } from './Iconos.jsx';
 
-const ROLES = { CIUDADANO: 'Ciudadano', ENTIDAD: 'Entidad', ORGANIZACION: 'Organización' };
+const ROLES = { CIUDADANO: 'Ciudadano', ENTIDAD: 'Entidad', ORGANIZACION: 'Organización', UNIVERSIDAD: 'Universidad o comunidad' };
 const iniciales = (nombre = '') => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 
 // [ruta, texto, ícono]

@@ -17,6 +17,7 @@ const CUENTAS_DEMO = [
   { correo: 'ciudadano2@ecoriz.test', nombre: 'Mario Vecino', rol: 'Ciudadano', acceso: 'CIUDADANO' },
   { correo: 'entidad@ecoriz.test', nombre: 'Elena Entidad', rol: 'Entidad', acceso: 'PERSONAL' },
   { correo: 'organizacion@ecoriz.test', nombre: 'Oscar Organización', rol: 'Organización', acceso: 'PERSONAL' },
+  { correo: 'universidad@ecoriz.test', nombre: 'Uma Universidad', rol: 'Universidad', acceso: 'PERSONAL' },
 ];
 const iniciales = (n) => n.split(' ').slice(0, 2).map((p) => p[0]).join('');
 const TEXTOS = {

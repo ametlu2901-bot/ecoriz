@@ -70,7 +70,7 @@ npm run dev                 # http://localhost:5173
 | Acceso | Dirección | Quién entra |
 |--------|-----------|-------------|
 | Ciudadanos | `http://localhost:5173/login` | Cuentas `CIUDADANO` |
-| Personal (panel de gestión) | `http://localhost:5173/personal` | Cuentas `ENTIDAD` y `ORGANIZACION` |
+| Personal (panel de gestión) | `http://localhost:5173/personal` | Cuentas `ENTIDAD`, `ORGANIZACION` y `UNIVERSIDAD` |
 
 Son pantallas separadas: ninguna enlaza a la otra, y sin sesión la aplicación siempre redirige a `/login`. El personal entra con la dirección `/personal` (conviene guardarla en favoritos). Si una cuenta entra por el acceso que no le corresponde, el servidor responde lo mismo que con una clave errónea (401 «Correo o contraseña incorrectos»), así no revela que existe el otro acceso.
 
@@ -82,6 +82,7 @@ Son pantallas separadas: ninguna enlaza a la otra, y sin sesión la aplicación 
 | ciudadano2@ecoriz.test | CIUDADANO | Ciudadanos | Ver un reporte ajeno (RNF-05) |
 | entidad@ecoriz.test | ENTIDAD (Alcaldía de Panamá) | Personal | CU-02 y CU-03 |
 | organizacion@ecoriz.test | ORGANIZACION (Fundación Panamá Recicla) | Personal | CU-02, CU-03 y cierre de jornadas de su organización |
+| universidad@ecoriz.test | UNIVERSIDAD (UTP Eco) | Personal | Consultar jornadas publicadas (CU-08); la inscripción (CU-05) queda para después |
 
 Datos de demostración: 3 reportes PENDIENTES (dos están a ~15 m entre sí, para ver el aviso de posible duplicado) y 2 reportes VALIDADOS (para crear jornadas).
 

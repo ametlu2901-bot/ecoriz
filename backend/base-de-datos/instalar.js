@@ -73,12 +73,13 @@ async function cargarDatosDemo() {
 
     const alcaldia = await nuevaOrganizacion('Alcaldía de Panamá', 'ENTIDAD');
     const fundacion = await nuevaOrganizacion('Fundación Panamá Recicla', 'ORGANIZACION');
-    await nuevaOrganizacion('UTP Eco', 'UNIVERSIDAD');
+    const utp = await nuevaOrganizacion('UTP Eco', 'UNIVERSIDAD');
 
     const carla = await nuevoUsuario('Carla Ciudadana', 'ciudadano@ecoriz.test', 'CIUDADANO', null);
     const mario = await nuevoUsuario('Mario Vecino', 'ciudadano2@ecoriz.test', 'CIUDADANO', null);
     const elena = await nuevoUsuario('Elena Entidad', 'entidad@ecoriz.test', 'ENTIDAD', alcaldia);
     await nuevoUsuario('Oscar Organización', 'organizacion@ecoriz.test', 'ORGANIZACION', fundacion);
+    await nuevoUsuario('Uma Universidad', 'universidad@ecoriz.test', 'UNIVERSIDAD', utp);
 
     async function nuevoReporte(usuarioId, tipo, descripcion, latitud, longitud, estado, prioridad) {
       const r = await cliente.query(
@@ -112,17 +113,32 @@ async function cargarDatosDemo() {
   });
 
   console.log('Datos de demostración cargados.');
-  console.log(`Usuarios: ciudadano@ecoriz.test, ciudadano2@ecoriz.test, entidad@ecoriz.test, organizacion@ecoriz.test · clave: ${CLAVE_DEMO}`);
+  console.log(`Usuarios: ciudadano@ecoriz.test, ciudadano2@ecoriz.test, entidad@ecoriz.test, organizacion@ecoriz.test, universidad@ecoriz.test · clave: ${CLAVE_DEMO}`);
+}
+
+// Las bases creadas antes no tienen la cuenta de demostración de la universidad: si falta, se agrega.
+// (ON CONFLICT DO NOTHING: si ya existe, no hace nada)
+async function agregarCuentaUniversidad() {
+  const hash = await bcrypt.hash(CLAVE_DEMO, 10);
+  await pool.query(
+    `INSERT INTO usuario (nombre, correo, hash_contrasena, rol, organizacion_id)
+     VALUES ('Uma Universidad', 'universidad@ecoriz.test', $1, 'UNIVERSIDAD',
+             (SELECT id FROM organizacion WHERE tipo = 'UNIVERSIDAD' ORDER BY id LIMIT 1))
+     ON CONFLICT (correo) DO NOTHING`,
+    [hash]
+  );
 }
 
 // Se llama al arrancar el servidor: si la base está vacía, la deja lista para usar.
-// Si ya tiene datos, no toca nada.
+// Si ya tiene datos, no los toca (solo agrega la cuenta de la universidad si falta).
 async function prepararBaseDeDatos() {
   await esperarBaseDeDatos();
   if (await baseEstaVacia()) {
     console.log('Base de datos vacía: creando tablas y datos de demostración.');
     await crearTablas();
     await cargarDatosDemo();
+  } else {
+    await agregarCuentaUniversidad();
   }
 }
 
